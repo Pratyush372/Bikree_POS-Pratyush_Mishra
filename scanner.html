@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Scanner</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body { background-color: #1a1a1a; color: white; font-family: sans-serif; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #reader { width: 90%; max-width: 400px; border: 2px solid #0d6efd; border-radius: 10px; overflow: hidden; }
+        .status { margin-top: 20px; font-size: 1.2rem; color: #ccc; }
+        .success-msg { color: #0f0; font-weight: bold; font-size: 1.5rem; margin-top: 10px; }
+        .scan-btn { margin-top: 20px; padding: 10px 20px; font-size: 1rem; background: #0d6efd; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="reader"></div>
+    <div id="status" class="status">Waiting for camera...</div>
+
+    <script>
+        // --- 1. YOUR FIREBASE CONFIG ---
+        // (Paste your same config from js/firebase.js here if needed, 
+        // but this one connects to your project based on previous context)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDlzGsRmoWORse482hvjniUbEcoVTDNWKc",
+            authDomain: "inventory-rishi-project.firebaseapp.com",
+            projectId: "inventory-rishi-project",
+            storageBucket: "inventory-rishi-project.firebasestorage.app",
+            messagingSenderId: "492786910218",
+            appId: "1:492786910218:web:c679dd2b85b1e8d4dccbf3"
+        };
+        
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        // --- 2. CAMERA LOGIC ---
+        let isScanning = true;
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if(!isScanning) return;
+
+            // Visual Feedback
+            document.getElementById('status').innerHTML = `<div class="success-msg">✅ Scanned: ${decodedText}</div>`;
+            
+            // Send to Laptop
+            db.collection('system').doc('scanner').set({
+                code: decodedText,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                console.log("Sent: " + decodedText);
+            });
+
+            // Pause for 1.5 seconds to prevent double-scanning
+            isScanning = false;
+            setTimeout(() => {
+                isScanning = true;
+                document.getElementById('status').innerText = "Ready for next item...";
+            }, 1500);
+        }
+
+        let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        html5QrcodeScanner.render(onScanSuccess);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Pro | PINK MODE TEST</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // <--- THIS IS THE KEY ENABLER
+            theme: {
+                fontFamily: { sans: ['Inter', 'sans-serif'] },
+                extend: {
+                    colors: {
+                        brand: { 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth color transition for everything */
+        * { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease; }
+    </style>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800">
+    <!-- Background Video -->
+<video autoplay muted loop playsinline id="bgVideo">
+    <source src="videos/3141207-uhd_3840_2160_25fps.mp4" type="video/mp4">
+</video>
+
+
+   <div id="loginSection" class="page-section active-section">
+        
+        <div id="loginBox">
+            
+            <div id="viewLogin" class="auth-view">
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-4xl font-black text-white tracking-tight drop-shadow-lg" style="font-family: 'Georgia', serif;">LOGIN</h2>
+                    <div class="h-1 w-16 bg-blue-600 mx-auto my-3 rounded-full"></div>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">Authorized Access Only</p>
+                </div>
+
+                <form onsubmit="event.preventDefault(); handleLoginPass();">
+                    <div class="relative mb-4">
+                        <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" id="loginUser" class="login-input" style="padding-left: 45px;" placeholder="Username">
+                    </div>
+                    
+                    <div class="relative mb-6">
+                        <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="loginPass" class="login-input" style="padding-left: 45px;" placeholder="Password">
+                    </div>
+
+                    <button type="button" onclick="handleGoogleQuickLogin()" class="w-full bg-white hover:bg-slate-100 text-slate-800 py-3 rounded-xl font-bold shadow-lg transition transform active:scale-[0.98] mb-3 flex items-center justify-center gap-3">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5">
+                        <span>Quick Login (Google)</span>
+                    </button>
+
+                    <button type="submit" id="btnLoginPass" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-xl font-bold shadow-xl transition transform active:scale-[0.98] text-sm tracking-widest uppercase">
+                        Secure Login
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center px-2">
+                    <span onclick="switchView('signup')" class="text-link text-link-blue">Don't have an account? Sign Up</span>
+                    <span onclick="alert('Please contact Support to reset password.')" class="text-link">Forgot Password?</span>
+                </div>
+            </div>
+
+
+            <div id="viewSignup" class="auth-view hidden">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-black text-white tracking-tight">SIGN UP</h2>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-2">Create New Admin</p>
+                </div>
+
+                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-1 block">1. Choose Username</label>
+                <input type="text" id="regUsername" class="login-input" placeholder="e.g. shop123">
+                
+                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-1 block">2. Verify Identity</label>
+                <div id="googleVerifySection">
+                    <button onclick="verifySignupGoogle()" id="btnGoogleVerify" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-3 mb-4">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5">
+                        <span>Verify with Google</span>
+                    </button>
+                </div>
+
+                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-1 block">3. Set Password</label>
+                <input type="password" id="regPassword" class="login-input input-locked" placeholder="Verify Google First..." disabled>
+
+                <button onclick="finalizeSignup()" id="btnCreateAccount" class="w-full bg-slate-700 text-slate-400 py-4 rounded-xl font-bold shadow-xl mt-2 text-sm tracking-widest uppercase cursor-not-allowed" disabled>
+                    Create Account
+                </button>
+
+                <div class="mt-6 text-center">
+                    <span onclick="switchView('login')" class="text-link">Back to Login</span>
+                </div>
+            </div>
+
+            <div id="loginError" class="hidden bg-red-500/20 text-red-300 text-xs font-bold p-3 text-center rounded-lg mt-4 border border-red-500/30"></div>
+
+        </div>
+    </div>
+
+
+
+    
+<!-- UPDATED DASHBOARD SECTION (WRAPPER FIX APPLIED) -->
+<div id="dashboardSection" class="page-section h-screen w-full relative hidden bg-slate-100 dark:bg-[#020617]">
+
+    <div class="fixed top-6 left-0 w-full z-50 px-4 md:px-8 flex justify-between items-start pointer-events-none">
+
+        <div style="background-color: #0f172a; background-image: url('images/stars.png'); background-size: cover;" 
+             class="pointer-events-auto text-white px-3 py-1 rounded-full shadow-2xl flex items-center border border-white/20 transform hover:scale-105 transition">
+            <img src="images/new-logo.png" class="h-12 w-auto rounded-full"> 
+        </div>
+
+       <div style="background-color: #0f172a; background-image: url('images/stars.png'); background-size: cover;" 
+             class="pointer-events-auto px-2 py-2 rounded-full shadow-2xl flex items-center gap-1 border border-white/20">
+            
+            <button onclick="showPage('home')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie"></i> <span class="hidden md:inline">Overview</span>
+            </button>
+
+            <button onclick="showPage('billing')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-cash-register"></i> <span class="hidden md:inline">Billing</span>
+            </button>
+
+            <button onclick="showPage('customers')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-address-book"></i> <span class="hidden md:inline">Customers</span>
+            </button>
+
+            <button onclick="showPage('items')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked"></i> <span class="hidden md:inline">Stock</span>
+            </button>
+            
+            <button onclick="showPage('orders')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-robot"></i> <span class="hidden md:inline">Smart Order</span>
+            </button>
+            
+            <button onclick="showPage('reports')" class="nav-item px-6 py-2 rounded-full text-xs md:text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-chart-line"></i> <span class="hidden md:inline">Reports</span>
+            </button>
+
+        </div>
+
+        <div style="background-color: #0f172a; background-image: url('images/stars.png'); background-size: cover;" 
+             class="pointer-events-auto text-white px-2 py-2 rounded-full shadow-2xl flex items-center gap-2 border border-white/20">
+            
+            <button onclick="toggleTheme()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 text-yellow-400 transition">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+
+            <div class="hidden md:flex flex-col items-end px-2 border-r border-white/20 mr-1">
+                 <span id="userNameDisplay" class="text-[10px] font-bold text-white leading-none mb-0.5">User</span>
+                 <div class="flex items-center gap-1">
+                     <span class="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_5px_#22c55e]"></span>
+                     <span id="userRoleDisplay" class="text-[8px] text-slate-300 font-bold uppercase tracking-widest leading-none">...</span>
+                 </div>
+            </div>
+
+            <button onclick="location.reload()" class="bg-red-500/20 hover:bg-red-500 text-red-500 hover:text-white px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-2">
+                <i class="fa-solid fa-power-off"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <main class="w-full h-full overflow-y-auto relative pt-28 px-4 md:px-12 pb-10 z-0 bg-slate-100 dark:bg-[#0b1220]">
+            
+           <div id="view-home" class="view-content w-full h-full flex flex-col gap-6">
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-800 tracking-tight">Dashboard</h2>
+                        <p class="text-sm text-slate-500 font-medium">Overview of your business performance</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white dark:bg-[#020617] px-4 py-2 rounded-full shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Live System</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-6">
+                    
+                    <div class="bg-gradient-to-br from-indigo-600 to-blue-700 p-6 rounded-2xl shadow-lg text-white relative overflow-hidden group">
+                        <div class="absolute -right-6 -top-6 bg-white/10 w-32 h-32 rounded-full group-hover:scale-110 transition duration-500"></div>
+                        <p class="text-indigo-100 text-xs font-bold uppercase tracking-widest mb-1">Total Revenue</p>
+                        <h3 class="text-3xl font-black">₹<span id="dashTotalRev">0</span></h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-red-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Receivables Due</p>
+                                <h3 class="text-3xl font-black text-red-600">₹<span id="dashDue">0</span></h3>
+                                <p class="text-xs text-gray-400 mt-1">Money to collect</p>
+                            </div>
+                            <div class="p-3 bg-red-50 text-red-600 rounded-lg"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-green-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Inventory Value</p>
+                                <h3 class="text-3xl font-black text-green-700">₹<span id="dashInvValue">0</span></h3>
+                                <p class="text-xs text-gray-400 mt-1">Total Asset Worth</p>
+                            </div>
+                            <div class="p-3 bg-green-50 text-green-600 rounded-lg"><i class="fa-solid fa-sack-dollar"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div><p class="text-slate-400 text-[10px] font-bold uppercase">Total Bills</p><h4 class="text-xl font-black text-slate-800" id="dashTotalBills">0</h4></div>
+                        <i class="fa-solid fa-receipt text-slate-300"></i>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div><p class="text-slate-400 text-[10px] font-bold uppercase">Total Items</p><h4 class="text-xl font-black text-slate-800" id="dashTotalItems">--</h4></div>
+                        <i class="fa-solid fa-box-open text-slate-300"></i>
+                    </div>
+
+                     <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div><p class="text-slate-400 text-[10px] font-bold uppercase">Low Stock</p><h4 class="text-xl font-black text-red-600" id="dashLowStock">0</h4></div>
+                        <i class="fa-solid fa-triangle-exclamation text-red-200"></i>
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-0">
+                    
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="font-bold text-slate-800">Revenue Analysis</h3>
+                            <select id="chartRange" onchange="updateSalesChart(this.value)" class="bg-gray-50 border border-gray-200 text-xs font-bold rounded-lg px-3 py-1 outline-none focus:border-blue-500">
+                                <option value="7">Last 7 Days</option>
+                                <option value="30">Last 30 Days</option>
+                                <option value="90">Last 3 Months</option>
+                                <option value="365">Last 1 Year</option>
+                            </select>
+                        </div>
+                        <div class="flex-1 relative w-full h-64 lg:h-auto">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                        <h3 class="font-bold text-slate-800 mb-6">Top Selling Items</h3>
+                        <div class="flex-1 relative flex items-center justify-center">
+                            <canvas id="itemsChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <p class="text-xs text-gray-400">Distribution by Quantity Sold</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+           <div id="view-items" class="view-content hidden w-full">
+    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+        <h3 class="font-bold mb-4">Add New Item</h3>
+        
+        <div class="flex flex-col gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div class="flex md:col-span-1">
+                    <input type="text" id="itmBarcode" placeholder="Scan..." class="w-full border p-2 rounded-l bg-gray-50 focus:outline-none focus:border-blue-500">
+                    <button onclick="startMobileScan('itmBarcode')" class="bg-blue-600 text-white px-3 rounded-r hover:bg-blue-700 transition">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </button>
+                </div>
+                
+                <input type="text" id="itmName" placeholder="Item Name (e.g. Nails)" class="border p-2 rounded md:col-span-2 outline-none">
+
+                <select id="itmUnit" class="border p-2 rounded bg-white font-bold text-gray-700 outline-none">
+                    <option value="pcs">Pcs (Count)</option>
+                    <option value="kg">Kg (Weight)</option>
+                    <option value="meter">Meter (Length)</option>
+                    <option value="box">Box</option>
+                    <option value="pkt">Packet</option>
+                    <option value="sqft">Sq. Ft</option>
+                    <option value="liter">Liter</option>
+                </select>
+
+                <input type="number" id="itmPrice" placeholder="Price" class="border p-2 rounded outline-none">
+
+                <input type="number" id="itmQty" step="any" placeholder="Qty" class="border p-2 rounded outline-none">
+            </div>
+
+            <div class="flex items-center gap-4 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                <div class="text-blue-800 font-bold text-sm whitespace-nowrap"><i class="fa-solid fa-robot mr-2"></i>Auto-Order Settings:</div>
+                <input type="number" id="itmMin" placeholder="Min Limit (Low Stock Alert)" class="w-full border p-2 rounded text-sm focus:border-blue-500 outline-none">
+                <input type="number" id="itmMax" placeholder="Max Limit (Target Stock)" class="w-full border p-2 rounded text-sm focus:border-blue-500 outline-none">
+            </div>
+        </div>
+
+        <div class="mt-4 flex justify-end gap-3">
+            <button onclick="saveItem()" class="px-6 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-700">Save Item</button>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 font-bold">
+                <tr>
+                    <th class="p-3">Barcode</th>
+                    <th class="p-3">Name</th>
+                    <th class="p-3">Price</th>
+                    <th class="p-3">Qty</th>
+                    <th class="p-3">Action</th>
+                </tr>
+            </thead>
+            <tbody id="itemsTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+          <div id="view-billing" class="view-content hidden w-full">
+                <div class="flex flex-col h-full gap-4">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">New Bill</h2>
+                            <div id="creditLimitWarning" class="hidden items-center gap-2 bg-red-50 text-red-600 px-3 py-1 rounded-lg border border-red-100 animate-pulse">
+                                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                                <span class="text-xs font-bold">Credit Limit Exceeded!</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-12 gap-4 mb-4">
+                            <div class="col-span-3">
+                                <label class="text-xs font-bold text-gray-500 uppercase">Cust ID</label>
+                                <div class="flex">
+                                    <input type="number" id="billCustId" onchange="fetchCustomerForBill()" placeholder="ID" class="w-full border-2 border-yellow-100 bg-yellow-50 p-2 rounded-l font-bold text-blue-900 outline-none focus:border-blue-500 transition">
+                                    <button onclick="startMobileScan('billCustId')" class="bg-blue-600 text-white px-3 rounded-r hover:bg-blue-700 transition"><i class="fa-solid fa-qrcode"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-span-5">
+                                <label class="text-xs font-bold text-gray-500 uppercase">Customer Name</label>
+                                <input type="text" id="billCustName" disabled class="w-full border p-2 rounded bg-gray-50 font-bold text-gray-700">
+                            </div>
+                            
+                            <div class="col-span-4">
+                                <label class="text-xs font-bold text-gray-500 uppercase">Mobile</label>
+                                <input type="text" id="billCustMobile" disabled class="w-full border p-2 rounded bg-gray-50 text-gray-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                            <div>
+                                <label class="text-xs font-bold text-slate-500 uppercase">Payment Type</label>
+                                <select id="billPaymentType" onchange="togglePaymentMode()" class="w-full border p-2 rounded outline-none font-bold text-slate-700">
+                                    <option value="full">Paid Now (Full)</option>
+                                    <option value="udhar">Udhar (Pay Later)</option>
+                                    <option value="partial">Partial Payment</option>
+                                </select>
+                            </div>
+                            <div id="divCommitDate" class="hidden">
+                                <label class="text-xs font-bold text-blue-600 uppercase">Commitment Date</label>
+                                <input type="date" id="billCommitDate" class="w-full border border-blue-200 p-2 rounded outline-none text-blue-800 font-bold bg-white">
+                            </div>
+                            <div id="divPaidAmount" class="hidden">
+                                <label class="text-xs font-bold text-green-600 uppercase">Amount Paid Now</label>
+                                <input type="number" id="billPaidNow" placeholder="₹" class="w-full border border-green-200 p-2 rounded outline-none text-green-800 font-bold bg-white">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 items-end">
+                            <div class="flex-1">
+                                <label class="text-xs font-bold">Barcode</label>
+                                <div class="flex">
+                                    <input type="text" id="billBarcode" onchange="findItemByBarcode()" placeholder="Scan..." class="w-full border p-2 rounded-l focus:outline-none focus:border-blue-500">
+                                    <button onclick="startMobileScan('billBarcode')" class="bg-blue-600 text-white px-3 rounded-r hover:bg-blue-700 transition"><i class="fa-solid fa-qrcode"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex-[2]"><label class="text-xs font-bold">Item</label><input type="text" id="billItemName" disabled class="w-full border p-2 rounded bg-gray-100"></div>
+                            <div class="w-24"><label class="text-xs font-bold">Price</label><input type="number" id="billItemPrice" disabled class="w-full border p-2 rounded bg-gray-100"></div>
+                            <div class="w-20"><label class="text-xs font-bold">Qty</label><input type="number" id="billItemQty" value="1" class="w-full border p-2 rounded"></div>
+                            <button onclick="addToBill()" class="bg-blue-600 text-white px-4 py-2 rounded font-bold">ADD</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="flex-1 bg-white rounded-xl shadow-sm overflow-hidden"><table class="w-full text-left text-sm"><thead class="bg-slate-800 text-white"><tr><th class="p-3">Item</th><th class="p-3">Price</th><th class="p-3">Qty</th><th class="p-3">Total</th><th class="p-3">x</th></tr></thead><tbody id="billTableBody"></tbody></table></div>
+                        <div class="w-80 bg-white p-6 rounded-xl shadow-sm">
+
+<div id="taxBreakdown" class="text-xs text-gray-500 font-bold mb-1 h-4 text-right"></div>
+<div class="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4">
+    <div class="flex justify-between items-center mb-2 border-b border-slate-200 pb-2">
+        <label class="text-sm font-bold text-slate-700">GST (18%)</label>
+        <input type="checkbox" id="gstToggle" onchange="renderBillTable()" class="w-5 h-5 text-blue-600 rounded cursor-pointer">
+    </div>
+
+    <div id="gstDetails" class="hidden flex-col gap-1 mb-2 text-sm text-slate-500 font-medium">
+        <div class="flex justify-between"><span>Amount:</span> <span>₹<span id="dispSub">0</span></span></div>
+        <div class="flex justify-between"><span>CGST (9%):</span> <span>₹<span id="dispCGST">0</span></span></div>
+        <div class="flex justify-between"><span>SGST (9%):</span> <span>₹<span id="dispSGST">0</span></span></div>
+        <div class="border-b border-slate-300 my-1"></div>
+    </div>
+
+    <div class="flex justify-between items-center">
+        <span class="text-xl font-black text-slate-800">Total:</span>
+        <span class="text-xl font-black text-blue-700">₹<span id="billGrandTotal">0</span></span>
+    </div>
+</div>
+                        <div class="flex gap-2">
+                            <button onclick="processTransaction(false)" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-lg font-bold transition">
+                                <i class="fa-solid fa-truck-fast mr-2"></i> DISPATCH
+                            </button>
+                            <button onclick="processTransaction(true)" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-bold transition">
+                                <i class="fa-solid fa-print mr-2"></i> PRINT
+                            </button>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+          <div id="view-customers" class="view-content hidden w-full relative h-full flex flex-col bg-slate-100">
+                
+                <div id="custSectionList" class="flex flex-col h-full w-full">
+                    <div class="flex justify-between items-center px-6 pt-6 pb-2 flex-shrink-0">
+                        <h2 class="text-2xl font-bold text-gray-800">Customers</h2>
+                        <button onclick="loadCustomerList()" class="bg-white text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-2 border border-blue-100">
+                            <i class="fa-solid fa-rotate"></i> Refresh List
+                        </button>
+
+                        <button onclick="openScoreLogicModal()" class="bg-white text-slate-400 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg text-sm font-bold shadow-sm transition border border-slate-200 ml-2" title="How is this calculated?">
+                        <i class="fa-solid fa-circle-info text-lg"></i>
+                         </button>
+                    </div>
+
+                    <div id="customerListContainer" class="flex-1 overflow-y-auto p-6 pb-24 flex flex-col">
+                        </div>
+
+                    <button onclick="openAddCustomerModal()" class="absolute bottom-8 right-6 bg-pink-600 hover:bg-pink-700 text-white px-6 py-3 rounded-full font-bold shadow-xl flex items-center gap-2 transition transform hover:scale-105 z-50">
+                        <i class="fa-solid fa-user-plus"></i> ADD CUSTOMER
+                    </button>
+                </div>
+
+                <div id="custSectionProfile" class="hidden flex-col h-full w-full bg-slate-50 relative">
+                    
+                    <div class="bg-white p-4 shadow-sm flex justify-between items-center border-b border-gray-200 z-10">
+                        <div class="flex items-center gap-4">
+                            <button onclick="closeCustomerProfile()" class="w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+                                <i class="fa-solid fa-arrow-left text-gray-600 text-lg"></i>
+                            </button>
+                            <div>
+                                <h2 id="profileName" class="text-xl font-bold text-gray-800 leading-tight">--</h2>
+                                <p id="profileId" class="text-xs text-gray-400 font-bold uppercase tracking-widest">--</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-400 font-bold uppercase">Amount to pay</p>
+                            <h2 id="profileBalance" class="text-2xl font-bold text-gray-800">₹0</h2>
+                        </div>
+                    </div>
+
+                    <div id="profileTxnList" class="flex-1 overflow-y-auto p-4 space-y-3 pb-24">
+                        <div class="text-center text-gray-400 mt-10">Loading transactions...</div>
+                    </div>
+
+                    <div class="absolute bottom-0 w-full bg-white p-4 border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] flex justify-between items-center z-20">
+                        <div class="text-xs text-gray-400 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i> Red = Billed, Green = Paid
+                        </div>
+                        <button onclick="openAddPaymentModal()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-bold shadow-lg transition transform hover:scale-105">
+                            <i class="fa-solid fa-hand-holding-dollar mr-2"></i> RECEIVE PAYMENT
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+       <div id="view-reports" class="view-content hidden w-full h-[calc(100vh-100px)] flex flex-col">
+                <h2 class="text-2xl font-bold mb-6 flex-shrink-0">Reports</h2>
+                <div class="flex flex-col lg:flex-row gap-6 h-full overflow-hidden pb-4">
+                    <div class="w-full lg:w-1/3 flex flex-col gap-6 flex-shrink-0 overflow-y-auto pr-2">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                            <h3 class="font-bold mb-4 text-gray-800 border-b pb-2">Sales Report</h3>
+                            <div class="flex flex-col gap-3 mb-4">
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">From</label><input type="date" id="repFromDate" class="border p-2 w-full rounded text-sm bg-gray-50"></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">To</label><input type="date" id="repToDate" class="border p-2 w-full rounded text-sm bg-gray-50"></div>
+                            </div>
+                            <button onclick="genSalesReport()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition shadow-sm mb-4">Generate Report</button>
+                            <div id="salesRepResult" class="text-sm"></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                            <h3 class="font-bold mb-4 text-gray-800 border-b pb-2">Low Stock (&lt;10)</h3>
+                            <button onclick="genStockReport()" class="w-full bg-red-100 hover:bg-red-200 text-red-700 py-3 rounded-lg font-bold transition">Check Stock Levels</button>
+                            <div id="stockRepResult" class="mt-4 text-sm max-h-40 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-2/3 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col overflow-hidden">
+                        <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                            <h3 class="font-bold text-gray-800">Recent Transactions</h3>
+                            <button onclick="loadBillingHistory()" class="bg-white border border-gray-200 text-blue-600 hover:bg-blue-50 px-3 py-1 rounded-lg text-xs font-bold transition shadow-sm"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+                        </div>
+                        <div class="flex-1 overflow-auto bg-white relative">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-white text-slate-500 uppercase text-xs font-bold sticky top-0 z-10 shadow-sm">
+                                    <tr>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur">Date</th>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur">Customer</th>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur">Items</th>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur">Total</th>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur text-center">Type</th>
+                                        <th class="p-4 bg-gray-50/95 backdrop-blur text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-gray-100">
+                                    <tr><td colspan="6" class="p-10 text-center text-gray-400">Click Refresh to load data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<div id="view-orders" class="view-content hidden w-full p-6">
+    <h2 class="text-2xl font-bold mb-6">Smart Replenishment</h2>
+    <div class="bg-white p-10 rounded-xl shadow-sm text-center">
+        <i class="fa-solid fa-robot text-6xl text-blue-200 mb-4"></i>
+        <h3 class="text-xl font-bold text-slate-700">Order System Ready</h3>
+        <p class="text-slate-500">We will build the Min-Max logic here next.</p>
+    </div>
+</div>
+            <div id="view-users" class="view-content hidden w-full">
+                <h2 class="text-2xl font-bold mb-6">Users</h2>
+                <div class="bg-white p-6 rounded-xl shadow-sm mb-6"><div class="flex gap-4"><input type="text" id="newUsername" placeholder="User" class="border p-2 flex-1"><input type="text" id="newPass" placeholder="Pass" class="border p-2 flex-1"><select id="newRole" class="border p-2"><option value="User">User</option><option value="Administrator">Admin</option></select><button onclick="addUser()" class="bg-purple-600 text-white px-4 rounded font-bold">Add</button></div></div>
+                <div class="bg-white rounded-xl shadow-sm"><table class="w-full text-left text-sm"><thead class="bg-slate-100 font-bold"><tr><th class="p-3">User</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3">Action</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+            
+
+  <div id="printArea" class="hidden bg-white font-sans text-slate-800">
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; min-height: 100vh; padding: 0; margin: 0; }
+            @page { margin: 0; size: auto; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+        /* Soft Navy Theme */
+        .theme-bg { background-color: #1e293b; } /* Midnight Navy */
+        .theme-text { color: #1e293b; }
+        .theme-border { border-color: #1e293b; }
+        .light-bg { background-color: #f1f5f9; }
+    </style>
+
+    <div class="w-full max-w-[210mm] mx-auto p-10 bg-white relative min-h-screen flex flex-col">
+        
+        <div class="flex justify-between items-start mb-10 border-b-2 border-slate-100 pb-8">
+            <div class="flex items-center gap-4">
+                <img src="images/new-logo.png" class="h-14 w-auto object-contain">
+                <div class="border-l-2 border-slate-200 pl-4">
+                    <h1 class="text-xl font-bold uppercase tracking-tight theme-text">Bikree Smart</h1>
+                    <p class="text-xs text-slate-500 font-medium">
+                        123 Market Village, Dist. Name<br>
+                        Odisha, India - 751024
+                    </p>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Invoice Reference</p>
+                <p class="text-2xl font-black theme-text" id="prtBillId">#0000</p>
+                <p class="text-xs font-bold text-slate-500 mt-1" id="prtDate">--/--/----</p>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-start mb-10">
+            <div class="w-1/2">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Billed To</p>
+                <h2 id="prtCustName" class="text-2xl font-bold theme-text capitalize leading-none mb-1">--</h2>
+                <p id="prtCustMobile" class="text-sm font-bold text-slate-500 font-mono">--</p>
+            </div>
+
+            <div class="w-5/12 text-right">
+                <div class="bg-slate-50 rounded-lg p-3 inline-block text-right border border-slate-100">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Payment Status</p>
+                    <div id="prtBadge" class="text-sm font-black uppercase theme-text mb-1">--</div>
+                    <p id="prtCommitDate" class="text-xs font-bold text-red-500 hidden"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 mb-10">
+            <table class="w-full">
+                <thead>
+                    <tr class="theme-bg text-white text-[10px] font-bold uppercase tracking-wider text-left">
+                        <th class="py-3 pl-4 rounded-l-lg w-[45%]">Item Description</th>
+                        <th class="py-3 text-center w-[15%]">Qty</th>
+                        <th class="py-3 text-right w-[20%]">Price</th>
+                        <th class="py-3 text-right pr-4 rounded-r-lg w-[20%]">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="prtBody" class="text-sm font-medium text-slate-700 divide-y divide-slate-100">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-end mb-12">
+            <div class="w-1/2 bg-slate-50 rounded-xl p-6 border border-slate-200">
+                
+                <div class="space-y-2 text-right text-sm">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Current Bill Total</span>
+                        <span class="font-bold text-slate-800">₹<span id="prtTotal">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Previous Balance</span>
+                        <span class="font-bold text-slate-800">₹<span id="prtOldBal">0</span></span>
+                    </div>
+                    <div class="flex justify-between text-green-600 font-bold bg-green-50/50 p-1 rounded">
+                        <span>Paid Now (-)</span>
+                        <span>₹<span id="prtPaid">0</span></span>
+                    </div>
+                </div>
+
+                <div class="border-t-2 border-dashed border-slate-300 my-4"></div>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Net Payable</span>
+                    <span class="text-3xl font-black theme-text tracking-tight">₹<span id="prtFinalDue">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto border-t border-slate-200 pt-6 flex justify-between items-end">
+            <div class="text-[10px] text-slate-400 max-w-sm">
+                <strong class="text-slate-600 block mb-1">Terms & Conditions</strong>
+                Goods once sold will not be taken back. Interest charged on overdue payments.
+            </div>
+            <div class="text-center">
+                <div class="h-10 border-b border-slate-300 w-32 mb-1 mx-auto"></div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Authorized Signature</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/billing.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/users.js"></script>
+
+    <script src="js/customers/customers.data.js"></script>
+    <script src="js/customers/customer.transactions.js"></script>
+    <script src="js/customers/customer.creditscore.js"></script>
+    <script src="js/customers/customers.list.js"></script>
+    <script src="js/customers/customer.profile.js"></script> <script src="js/customers/customer.receive.js"></script> <script src="js/customers/customers.js"></script>
+
+    <script src="js/orders.js"></script>
+ <script>
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText'); // This might be missing now
+            
+            // Toggle the class
+            body.classList.toggle('dark-mode');
+            
+            // Change Icon based on mode
+            if(body.classList.contains('dark-mode')) {
+                // We add "if(icon)" and "if(text)" checks to prevent crashing
+                if(icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+                if(text) text.innerText = "Light Mode"; 
+                localStorage.setItem('theme', 'dark'); 
+            } else {
+                if(icon) {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+                if(text) text.innerText = "Dark Mode";
+                localStorage.setItem('theme', 'light'); 
+            }
+        }
+
+        // Apply saved theme on load (Safe Mode)
+        if(localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            const icon = document.getElementById('themeIcon');
+            if(icon) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+    </script>
+<div id="addCustomerModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[100] backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg p-6 rounded-2xl shadow-2xl relative animate-bounce-in">
+        
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-slate-800">Add New Customer</h3>
+            <button onclick="closeAddCustomerModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+
+        <div class="space-y-4">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Customer ID</label>
+                    <div class="flex items-center">
+                        <span class="bg-blue-100 text-blue-800 p-2 border-b-2 border-blue-200 font-bold rounded-tl-md">#</span>
+                        <input type="number" id="newCustId" class="w-full bg-blue-50 border-b-2 border-blue-200 p-2 focus:border-blue-600 outline-none font-bold text-blue-900 tracking-widest" placeholder="Auto">
+                        <button onclick="document.getElementById('newCustId').value = Math.floor(10000 + Math.random() * 90000)" class="p-2 text-gray-400 hover:text-blue-600"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Mobile</label>
+                    <div class="flex">
+                        <span class="bg-gray-100 p-2 border-b-2 border-gray-200 text-gray-500 font-bold">+91</span>
+                        <input type="number" id="newCustMobile" class="w-full border-b-2 border-gray-200 p-2 focus:border-blue-600 outline-none font-bold" placeholder="9876543210">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
+                <input type="text" id="newCustName" class="w-full border-b-2 border-gray-200 p-2 focus:border-blue-600 outline-none text-lg font-medium capitalize" placeholder="Ex: Rahul Sharma">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Village Name</label>
+                    <input type="text" id="newCustVillage" class="w-full border-b-2 border-gray-200 p-2 focus:border-blue-600 outline-none" placeholder="Ex: Rampur">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Landmark</label>
+                    <input type="text" id="newCustLandmark" class="w-full border-b-2 border-gray-200 p-2 focus:border-blue-600 outline-none" placeholder="Near Temple">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Profession / Category</label>
+                <div class="relative">
+                    <select id="newCustProf" class="w-full border-b-2 border-gray-200 p-2 focus:border-blue-600 outline-none bg-white font-medium appearance-none">
+                        <option value="" disabled selected>Select Profession</option>
+                        <option value="Mistri">Mistri (Mason/Tech)</option>
+                        <option value="Labour">Labour (Daily Wage)</option>
+                        <option value="Dukandar">Dukandar (Shopkeeper)</option>
+                        <option value="Contractor">Contractor (Thekedar)</option>
+                        <option value="Teacher">Teacher</option>
+                        <option value="Govt Employee">Govt Employee</option>
+                        <option value="Corporate">Corporate Employee</option>
+                        <option value="Farmer">Farmer (Kisan)</option>
+                        <option value="Subsidy">Subsidy / Govt Scheme</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none text-gray-500">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8">
+            <button id="saveCustBtn" onclick="handleSaveCustomer()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold shadow-lg transition">
+                SAVE CUSTOMER DETAILS
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+<div id="paymentModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[110] backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm p-6 rounded-2xl shadow-2xl relative animate-bounce-in">
+            
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-slate-800">Receive Payment</h3>
+                <button onclick="closePaymentModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100 text-center mb-4">
+                    <p class="text-xs text-green-600 font-bold uppercase">Current Balance</p>
+                    <h2 id="payModalBal" class="text-2xl font-bold text-green-700">--</h2>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Amount Received</label>
+                    <div class="flex items-center">
+                        <span class="bg-gray-100 p-3 border-b-2 border-gray-200 text-gray-500 font-bold text-lg">₹</span>
+                        <input type="number" id="payAmount" class="w-full border-b-2 border-gray-200 p-3 focus:border-green-600 outline-none transition text-2xl font-bold text-gray-800" placeholder="0">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Note (Optional)</label>
+                    <input type="text" id="payNote" class="w-full border-b-2 border-gray-200 p-2 focus:border-green-600 outline-none transition" placeholder="Ex: GPay, Cash, Partial...">
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button id="btnSavePay" onclick="handleSavePayment()" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold shadow-lg transition">
+                    CONFIRM PAYMENT
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div id="scoreLogicModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[120] backdrop-blur-sm p-4 animate-fade-in">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl relative flex flex-col max-h-[90vh]">
+        
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-slate-50 rounded-t-2xl">
+            <div>
+                <h3 class="text-xl font-black text-slate-800">Trust Engine Logic</h3>
+                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">How we calculate Score & Limits</p>
+            </div>
+            <button onclick="closeScoreLogicModal()" class="w-8 h-8 rounded-full bg-white text-gray-400 hover:text-red-500 shadow-sm flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-8 text-sm text-slate-600">
+            
+            <div>
+                <h4 class="text-lg font-bold text-blue-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-blue-500"></i> Credit Score (0-100)
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 hover:shadow-md transition">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-calendar-check text-blue-600"></i>
+                            <p class="font-bold text-blue-900">1. Niyat (Integrity)</p>
+                        </div>
+                        <p class="text-xs leading-relaxed text-blue-800">
+                            <b>60% Weight.</b> Based on respecting dates.
+                            <br><br>
+                            • On Time: <span class="text-green-600 font-bold">100 pts</span><br>
+                            • 2 Days Late: <span class="text-orange-600 font-bold">95 pts</span><br>
+                            • 10 Days Late: <span class="text-red-600 font-bold">Crash</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-purple-50 p-4 rounded-xl border border-purple-100 hover:shadow-md transition">
+                         <div class="flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-rotate text-purple-600"></i>
+                            <p class="font-bold text-purple-900">2. Ghumao (Speed)</p>
+                        </div>
+                        <p class="text-xs leading-relaxed text-purple-800">
+                            <b>40% Weight.</b> Based on rotation velocity.
+                            <br><br>
+                            • High Sales + Low Debt = <span class="text-green-600 font-bold">High Score</span><br>
+                            • Low Sales + Stuck Debt = <span class="text-red-600 font-bold">Low Score</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-orange-50 p-4 rounded-xl border border-orange-100 hover:shadow-md transition">
+                         <div class="flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-arrow-trend-down text-orange-600"></i>
+                            <p class="font-bold text-orange-900">3. Lakshan (Trend)</p>
+                        </div>
+                        <p class="text-xs leading-relaxed text-orange-800">
+                            <b>Adjustment Factor.</b>
+                            <br><br>
+                            If a customer is paying <b>slower</b> than they used to, the score drops immediately to warn you of "Bad Habits".
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-lg font-bold text-green-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-sack-dollar text-green-500"></i> Recommended Limit (Aukaat)
+                </h4>
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex items-start gap-4">
+                    <div class="p-3 bg-white rounded-lg shadow-sm text-green-600 border border-slate-100">
+                        <i class="fa-solid fa-layer-group text-2xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-slate-800 text-base">The "High Water Mark" Rule</p>
+                        <p class="mt-1 leading-relaxed mb-3">
+                            We don't guess. We look at the <b>Maximum Debt</b> the customer has successfully cleared in the past (their proven capacity).
+                        </p>
+                        
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <div class="flex-1 bg-white px-3 py-2 rounded border border-gray-200 text-xs">
+                                <i class="fa-solid fa-calculator text-slate-400 mr-1"></i> 
+                                <b>Formula:</b> Proven Capacity × 1.2 (Growth)
+                            </div>
+                            <div class="flex-1 bg-red-50 px-3 py-2 rounded border border-red-100 text-xs text-red-700">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i> 
+                                <b>Risk:</b> If Score < 50, Limit is cut by 50%.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl text-center">
+            <button onclick="closeScoreLogicModal()" class="bg-slate-800 text-white px-10 py-3 rounded-xl font-bold hover:bg-slate-900 transition shadow-lg">
+                Understood
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<div id="registerModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-[100] backdrop-blur-md">
+    <div class="bg-slate-900 w-full max-w-md p-8 rounded-3xl border border-slate-700 shadow-2xl relative animate-bounce-in">
+        
+        <button onclick="document.getElementById('registerModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <h2 class="text-2xl font-black text-white mb-1">Setup Shop</h2>
+        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-6">Step 1: Verify Owner Mobile</p>
+
+        <div id="regStepPhone">
+            <div class="flex items-center mb-4">
+                <span class="bg-slate-800 text-slate-400 p-3 rounded-l-xl border border-slate-700 border-r-0 font-bold">+91</span>
+                <input type="tel" id="regMobile" class="w-full bg-slate-800 border border-slate-700 rounded-r-xl p-3 text-white font-bold outline-none focus:border-blue-500" placeholder="Owner Mobile Number">
+            </div>
+            <div id="reg-recaptcha"></div> <button onclick="sendRegOTP()" id="btnRegSend" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold shadow-lg transition">
+                VERIFY NUMBER
+            </button>
+        </div>
+
+        <div id="regStepOtp" class="hidden space-y-4">
+            <div class="bg-blue-500/10 p-3 rounded-lg text-blue-300 text-xs text-center border border-blue-500/20">
+                OTP sent to your mobile. Verify to proceed.
+            </div>
+            <input type="number" id="regOtpCode" class="w-full bg-slate-800 border-2 border-slate-600 focus:border-blue-500 rounded-xl p-3 text-center text-xl text-white font-black tracking-widest outline-none" placeholder="------">
+            <button onclick="verifyRegOTP()" id="btnRegVerify" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold shadow-lg transition">
+                CONFIRM OTP
+            </button>
+        </div>
+
+        <div id="regStepFinal" class="hidden space-y-4">
+            <div class="bg-green-500/10 p-3 rounded-lg text-green-400 text-xs font-bold text-center border border-green-500/20">
+                <i class="fa-solid fa-check-circle mr-1"></i> Mobile Verified
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-slate-500 uppercase">Set Owner Password</label>
+                <input type="password" id="regPass" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold outline-none focus:border-green-500">
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-slate-500 uppercase">Confirm Password</label>
+                <input type="password" id="regPassConfirm" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold outline-none focus:border-green-500">
+            </div>
+            <button onclick="finishRegistration()" class="w-full bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-black text-lg shadow-lg transition transform hover:scale-105">
+                LAUNCH SYSTEM 🚀
+            </button>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
+<script>
+    // THE "AUTO-CLICKER" FIX
+    // This watches your screen. The moment "dashboardSection" becomes visible,
+    // it forces the "Overview" page to load.
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.target.id === 'dashboardSection' && !mutation.target.classList.contains('hidden')) {
+                console.log("Dashboard detected! Clicking Overview...");
+                showPage('home'); // <--- This does exactly what you asked!
+            }
+        });
+    });
+
+    const dash = document.getElementById('dashboardSection');
+    if (dash) {
+        observer.observe(dash, { attributes: true, attributeFilter: ['class'] });
+    }
+</script>
